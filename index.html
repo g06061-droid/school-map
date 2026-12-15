@@ -424,7 +424,6 @@
         model-viewer.hide-AED-hotspots .Hotspot.AED-pin {
             display: none !important;
         }
-        /* ★追加：イベントピン非表示用 */
         model-viewer.hide-event-hotspots .Hotspot.event-pin {
             display: none !important;
         }
@@ -454,7 +453,7 @@
             background: #00796b;
         }
 
-        /* ★追加：イベント・模擬店用ピン */
+        /* イベント・模擬店用ピン */
         .Hotspot.event-pin {
             background: #ff7043;
             border-color: #ffffff;
@@ -496,7 +495,6 @@
             background: #26a69a;
         }
 
-        /* ★追加：イベントピン切替ボタン */
         .toggle-btn.event-btn {
             background: #ff7043;
         }
@@ -508,7 +506,7 @@
             background: #78909c !important;
         }
 
-        /* ★追加：管理者画面への移動リンクボタン */
+        /* 管理者画面への移動リンクボタン */
         .admin-link-btn {
             display: block;
             width: 100%;
@@ -682,7 +680,6 @@
                         <span> 武道場</span>
                     </button>
     
-                    <!-- ★追加：イベントピン切替ボタン -->
                     <button id="toggle-event-btn" class="toggle-btn event-btn" onclick="toggleEventHotspots()">
                     🎪 イベントピン：ON
                     </button>
@@ -698,7 +695,7 @@
                 </div>
             </div>
 
-            <!-- ★追加：管理者画面へ移動するボタン -->
+            <!-- 管理者画面へ移動するボタン -->
             <a href="admin.html" class="admin-link-btn">⚙ 管理者用画面へ（ピン編集）</a>
         </div>
 
@@ -737,7 +734,7 @@
         </div>
     </div>
 
-    <!-- ★追加：イベント詳細モーダル -->
+    <!-- イベント詳細モーダル -->
     <div id="event-modal" class="modal-overlay">
         <div class="modal-card" style="text-align: left;">
             <button class="close-btn" onclick="closeModal('event-modal')">&times;</button>
@@ -748,17 +745,8 @@
     </div>
 
     <script>
-        // ★追加：Firebase 初期設定（ご自身のFirebaseプロジェクトのものに書き換えてください）
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-            appId: "YOUR_APP_ID"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
+        // ★★★ ここにGoogle Apps ScriptのウェブアプリURLを貼り付けてください ★★★
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbzW2kdYzWcXVvPQXdFVcmfHCmMcrzFUycjMq6jFlxKB2aAqSjUhaSKq6uikHe07lYTSrw/exec";
         
         const floorPlanImages = {
             '本館': {
@@ -887,7 +875,7 @@
         // ページ初期化処理
         document.addEventListener('DOMContentLoaded', () => {
             init3DViewer();
-            loadEventPins(); // ★追加：DBからイベントピンを読み込む
+            loadEventPins();
         });
 
         // 3Dモデル読み込み
@@ -896,32 +884,34 @@
              viewer.src = '学校.glb';
         }
 
-        // ★追加：Firebaseからイベントピンを読み込んで3Dマップに追加
+        // スプレッドシートからイベントピンを読み込んで3Dマップに追加
         function loadEventPins() {
             const viewer = document.getElementById('school-viewer');
 
-            db.collection('event_pins').onSnapshot((snapshot) => {
-                document.querySelectorAll('.Hotspot.event-pin').forEach(el => el.remove());
+            fetch(GAS_URL)
+                .then(response => response.json())
+                .then(pins => {
+                    document.querySelectorAll('.Hotspot.event-pin').forEach(el => el.remove());
 
-                snapshot.forEach((doc) => {
-                    const data = doc.data();
-                    const btn = document.createElement('button');
-                    btn.className = 'Hotspot event-pin';
-                    btn.slot = `hotspot-event-${doc.id}`;
-                    btn.setAttribute('data-position', data.position);
-                    btn.setAttribute('data-normal', data.normal || '0m 1m 0m');
-                    btn.textContent = `🎪 ${data.name}`;
+                    pins.forEach((data) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'Hotspot event-pin';
+                        btn.slot = `hotspot-event-${data.id}`;
+                        btn.setAttribute('data-position', data.position);
+                        btn.setAttribute('data-normal', '0m 1m 0m');
+                        btn.textContent = `🎪 ${data.name}`;
 
-                    btn.onclick = () => {
-                        openEventModal(data.name, data.category || '模擬店・イベント', data.description || '詳細情報はありません');
-                    };
+                        btn.onclick = () => {
+                            openEventModal(data.name, data.category || '模擬店・イベント', data.description || '詳細情報はありません');
+                        };
 
-                    viewer.appendChild(btn);
-                });
-            });
+                        viewer.appendChild(btn);
+                    });
+                })
+                .catch(err => console.error('ピン読み込みエラー:', err));
         }
 
-        // ★追加：イベント詳細モーダルを開く
+        // イベント詳細モーダルを開く
         function openEventModal(title, category, description) {
             document.getElementById('event-modal-title').textContent = title;
             document.getElementById('event-modal-category').textContent = category;
@@ -929,7 +919,7 @@
             document.getElementById('event-modal').classList.add('active');
         }
 
-        // ★追加：イベントピン表示切替
+        // イベントピン表示切替
         function toggleEventHotspots() {
              const viewer = document.getElementById('school-viewer');
              const btn = document.getElementById('toggle-event-btn');

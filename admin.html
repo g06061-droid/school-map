@@ -4,10 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>【管理者用】3D校内マップ ピン設定画面</title>
-   
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 
     <style>
         * { box-sizing: border-box; }
@@ -21,154 +18,66 @@
             min-height: 100vh;
             color: #263238;
         }
-        header {
-            margin-top: 10px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
+        header { margin-top: 10px; margin-bottom: 15px; text-align: center; }
         h1 { margin: 0; font-size: 20px; color: #d84315; }
         p.sub { margin: 6px 0 0 0; font-size: 13px; color: #546e7a; }
 
-        .main-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            width: 94vw;
-            max-width: 1200px;
-        }
-        @media (min-width: 900px) {
-            .main-layout { flex-direction: row; align-items: stretch; }
-        }
+        .main-layout { display: flex; flex-direction: column; gap: 16px; width: 94vw; max-width: 1200px; }
+        @media (min-width: 900px) { .main-layout { flex-direction: row; align-items: stretch; } }
 
         .viewer-container { position: relative; width: 100%; height: 380px; }
-        @media (min-width: 900px) {
-            .viewer-container { flex: 1; height: 75vh; min-height: 520px; }
-        }
+        @media (min-width: 900px) { .viewer-container { flex: 1; height: 75vh; min-height: 520px; } }
 
         model-viewer {
-            display: block;
-            width: 100%;
-            height: 100%;
-            background-color: #ffffff;
-            border: 2px solid #cfd8dc;
-            border-radius: 16px;
-            cursor: crosshair;
+            display: block; width: 100%; height: 100%;
+            background-color: #ffffff; border: 2px solid #cfd8dc; border-radius: 16px; cursor: crosshair;
         }
 
         .Hotspot {
-            background: #00acc1;
-            border-radius: 20px;
-            border: 2px solid #ffffff;
-            color: white;
-            height: 28px;
-            padding: 0 10px;
-            font-weight: bold;
-            font-size: 11px;
-            opacity: 0.7;
-            pointer-events: none;
+            background: #00acc1; border-radius: 20px; border: 2px solid #ffffff;
+            color: white; height: 28px; padding: 0 10px; font-weight: bold; font-size: 11px;
+            opacity: 0.7; pointer-events: none;
         }
-        .Hotspot.event-pin {
-            background: #ff7043;
-            opacity: 1;
-        }
-        .Hotspot.preview-pin {
-            background: #fbc02d;
-            color: #333;
-            opacity: 1;
-        }
+        .Hotspot.event-pin { background: #ff7043; opacity: 1; }
+        .Hotspot.preview-pin { background: #fbc02d; color: #333; opacity: 1; }
 
         .admin-panel {
-            width: 100%;
-            background: #ffffff;
-            border: 2px solid #cfd8dc;
-            border-radius: 16px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            width: 100%; background: #ffffff; border: 2px solid #cfd8dc; border-radius: 16px;
+            padding: 16px; display: flex; flex-direction: column; gap: 16px;
         }
-        @media (min-width: 900px) {
-            .admin-panel { width: 360px; max-height: 75vh; overflow-y: auto; }
-        }
+        @media (min-width: 900px) { .admin-panel { width: 360px; max-height: 75vh; overflow-y: auto; } }
 
-        .panel-section {
-            border-bottom: 1px solid #eceff1;
-            padding-bottom: 14px;
-        }
-        .panel-title {
-            font-size: 15px;
-            font-weight: bold;
-            color: #37474f;
-            margin-bottom: 10px;
-        }
+        .panel-section { border-bottom: 1px solid #eceff1; padding-bottom: 14px; }
+        .panel-title { font-size: 15px; font-weight: bold; color: #37474f; margin-bottom: 10px; }
 
         .form-group { margin-bottom: 10px; }
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 4px;
-            color: #455a64;
-        }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #455a64; }
         .form-group input, .form-group textarea, .form-group select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #b0bec5;
-            border-radius: 8px;
-            font-size: 13px;
+            width: 100%; padding: 8px 10px; border: 1px solid #b0bec5; border-radius: 8px; font-size: 13px;
         }
-        .form-group input[readonly] {
-            background: #f5f5f5;
-            color: #666;
-        }
+        .form-group input[readonly] { background: #f5f5f5; color: #666; }
 
         .submit-btn {
-            width: 100%;
-            padding: 12px;
-            background: #ff7043;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
+            width: 100%; padding: 12px; background: #ff7043; color: white; border: none;
+            border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer;
         }
         .submit-btn:hover { background: #e64a19; }
+        .submit-btn:disabled { background: #b0bec5; cursor: not-allowed; }
 
         .back-link-btn {
-            display: block;
-            width: 100%;
-            text-align: center;
-            padding: 10px;
-            background: #00acc1;
-            color: white;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
+            display: block; width: 100%; text-align: center; padding: 10px; background: #00acc1;
+            color: white; border-radius: 8px; font-size: 13px; font-weight: bold; text-decoration: none;
         }
         .back-link-btn:hover { background: #00838f; }
 
         .pin-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #fafafa;
-            border: 1px solid #e0e0e0;
-            padding: 8px 10px;
-            border-radius: 8px;
-            margin-bottom: 6px;
-            font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fafafa; border: 1px solid #e0e0e0; padding: 8px 10px;
+            border-radius: 8px; margin-bottom: 6px; font-size: 13px;
         }
         .delete-btn {
-            background: #ef5350;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
+            background: #ef5350; color: white; border: none; border-radius: 6px;
+            padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer;
         }
         .delete-btn:hover { background: #c62828; }
     </style>
@@ -190,7 +99,6 @@
                 exposure="1"
                 camera-orbit="0deg 55deg 12m">
 
-                <!-- 位置の目安用の既存校舎ピン -->
                 <button class="Hotspot" slot="hotspot-bldg-1" data-position="-76m 10m -30m" data-normal="0m 1m 0m">本館</button>
                 <button class="Hotspot" slot="hotspot-bldg-2" data-position="-18m 10m -30m" data-normal="0m 1m 0m">1号館</button>
                 <button class="Hotspot" slot="hotspot-bldg-3" data-position="9m 10m 0m" data-normal="0m 1m 0m">2号館</button>
@@ -207,7 +115,6 @@
         <div class="admin-panel">
             <a href="index.html" class="back-link-btn">← 元の校内マップへ戻る</a>
 
-            <!-- 新規登録フォーム -->
             <div class="panel-section">
                 <div class="panel-title">1. 新しいピンを登録</div>
                 
@@ -236,10 +143,9 @@
                     <textarea id="desc-input" rows="3" placeholder="例：1パック300円！中庭テントにて販売中です。"></textarea>
                 </div>
 
-                <button class="submit-btn" onclick="registerPin()">マップにピンを登録する</button>
+                <button id="submit-btn" class="submit-btn" onclick="registerPin()">マップにピンを登録する</button>
             </div>
 
-            <!-- 登録済みピン一覧 -->
             <div>
                 <div class="panel-title">2. 登録済みのイベントピン一覧</div>
                 <div id="registered-pins-list">
@@ -250,29 +156,23 @@
     </div>
 
     <script>
-        // 簡易パスワードロック（必要に応じて変更してください）
+        // 簡易パスワードロック
         const ADMIN_PASS = "kousen2026";
         if (prompt("管理者パスワードを入力してください") !== ADMIN_PASS) {
             alert("パスワードが違います。元のマップへ戻ります。");
             location.href = "index.html";
         }
 
-        // ★index.htmlと同じFirebase設定を貼り付けてください
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-            appId: "YOUR_APP_ID"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
+        // ★★★ ここにGoogle Apps ScriptのウェブアプリURLを貼り付けてください ★★★
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbzW2kdYzWcXVvPQXdFVcmfHCmMcrzFUycjMq6jFlxKB2aAqSjUhaSKq6uikHe07lYTSrw/exec";
 
         const viewer = document.getElementById('school-viewer');
         let selectedPosition = "";
-        let selectedNormal = "0m 1m 0m";
 
+        // 初回読み込み
+        document.addEventListener('DOMContentLoaded', fetchPins);
+
+        // 3Dモデルクリックで座標取得
         viewer.addEventListener('click', (event) => {
             const hit = viewer.positionAndNormalFromPoint(event.clientX, event.clientY);
             if (hit) {
@@ -280,7 +180,6 @@
                 const y = hit.position.y.toFixed(2);
                 const z = hit.position.z.toFixed(2);
                 selectedPosition = `${x}m ${y}m ${z}m`;
-                selectedNormal = `${hit.normal.x.toFixed(2)}m ${hit.normal.y.toFixed(2)}m ${hit.normal.z.toFixed(2)}m`;
 
                 document.getElementById('pos-input').value = selectedPosition;
 
@@ -292,16 +191,55 @@
                 previewBtn.className = 'Hotspot preview-pin';
                 previewBtn.slot = 'hotspot-preview';
                 previewBtn.setAttribute('data-position', selectedPosition);
-                previewBtn.setAttribute('data-normal', selectedNormal);
+                previewBtn.setAttribute('data-normal', '0m 1m 0m');
                 previewBtn.textContent = '📍 ここに配置';
                 viewer.appendChild(previewBtn);
             }
         });
 
+        // スプレッドシートから一覧を取得・表示
+        function fetchPins() {
+            fetch(GAS_URL)
+                .then(res => res.json())
+                .then(pins => {
+                    const listContainer = document.getElementById('registered-pins-list');
+                    listContainer.innerHTML = '';
+                    document.querySelectorAll('.Hotspot.event-pin').forEach(el => el.remove());
+
+                    if (pins.length === 0) {
+                        listContainer.innerHTML = '<p style="font-size: 12px; color: #78909c;">現在登録されているピンはありません。</p>';
+                        return;
+                    }
+
+                    pins.forEach((data) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'Hotspot event-pin';
+                        btn.slot = `hotspot-event-${data.id}`;
+                        btn.setAttribute('data-position', data.position);
+                        btn.setAttribute('data-normal', '0m 1m 0m');
+                        btn.textContent = `🎪 ${data.name}`;
+                        viewer.appendChild(btn);
+
+                        const item = document.createElement('div');
+                        item.className = 'pin-item';
+                        item.innerHTML = `
+                            <div>
+                                <div style="font-weight: bold; color: #006064;">🎪 ${data.name}</div>
+                                <div style="font-size: 11px; color: #78909c;">${data.category}</div>
+                            </div>
+                            <button class="delete-btn" onclick="deletePin('${data.id}', '${data.name}')">削除</button>
+                        `;
+                        listContainer.appendChild(item);
+                    });
+                });
+        }
+
+        // ピンをスプレッドシートへ登録
         function registerPin() {
             const name = document.getElementById('name-input').value.trim();
             const category = document.getElementById('category-input').value;
             const desc = document.getElementById('desc-input').value.trim();
+            const submitBtn = document.getElementById('submit-btn');
 
             if (!selectedPosition) {
                 alert("先に3Dモデル上のピンを立てたい場所をクリックしてください。");
@@ -312,14 +250,21 @@
                 return;
             }
 
-            db.collection('event_pins').add({
-                name: name,
-                category: category,
-                description: desc,
-                position: selectedPosition,
-                normal: selectedNormal,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            }).then(() => {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "登録中...";
+
+            fetch(GAS_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    action: 'add',
+                    name: name,
+                    category: category,
+                    description: desc,
+                    position: selectedPosition
+                })
+            })
+            .then(res => res.json())
+            .then(() => {
                 alert(`「${name}」を登録しました！`);
                 document.getElementById('name-input').value = '';
                 document.getElementById('desc-input').value = '';
@@ -327,50 +272,31 @@
                 selectedPosition = "";
                 const oldPreview = document.getElementById('preview-hotspot');
                 if (oldPreview) oldPreview.remove();
-            }).catch((err) => {
-                alert("登録エラーが発生しました: " + err);
+                fetchPins();
+            })
+            .catch(err => alert("エラーが発生しました: " + err))
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "マップにピンを登録する";
             });
         }
 
-        function deletePin(docId, name) {
-            if (confirm(`「${name}」のピンを削除しますか？`)) {
-                db.collection('event_pins').doc(docId).delete();
-            }
-        }
+        // ピンを削除
+        function deletePin(id, name) {
+            if (!confirm(`「${name}」のピンを削除しますか？`)) return;
 
-        db.collection('event_pins').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
-            const listContainer = document.getElementById('registered-pins-list');
-            listContainer.innerHTML = '';
-            document.querySelectorAll('.Hotspot.event-pin').forEach(el => el.remove());
-
-            if (snapshot.empty) {
-                listContainer.innerHTML = '<p style="font-size: 12px; color: #78909c;">現在登録されているピンはありません。</p>';
-                return;
-            }
-
-            snapshot.forEach((doc) => {
-                const data = doc.data();
-
-                const btn = document.createElement('button');
-                btn.className = 'Hotspot event-pin';
-                btn.slot = `hotspot-event-${doc.id}`;
-                btn.setAttribute('data-position', data.position);
-                btn.setAttribute('data-normal', data.normal || '0m 1m 0m');
-                btn.textContent = `🎪 ${data.name}`;
-                viewer.appendChild(btn);
-
-                const item = document.createElement('div');
-                item.className = 'pin-item';
-                item.innerHTML = `
-                    <div>
-                        <div style="font-weight: bold; color: #006064;">🎪 ${data.name}</div>
-                        <div style="font-size: 11px; color: #78909c;">${data.category}</div>
-                    </div>
-                    <button class="delete-btn" onclick="deletePin('${doc.id}', '${data.name}')">削除</button>
-                `;
-                listContainer.appendChild(item);
+            fetch(GAS_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    action: 'delete',
+                    id: id
+                })
+            })
+            .then(res => res.json())
+            .then(() => {
+                fetchPins();
             });
-        });
+        }
     </script>
 </body>
 </html>
